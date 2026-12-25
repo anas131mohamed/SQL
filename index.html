@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شرح أوامر SQL</title>
-<meta name="claude:search" content="موقع تعليمي بالعربي لشرح أوامر MySQL في سشن مدتها 3 ساعات: DDL و DML و DQL بالتفصيل ونبذة عن TCL و DCL. كل الأمثلة بصيغة MySQL وبتتشغل لايف على محاكي MySQL جوه الصفحة، وفيه سكريبت إعداد لـ MySQL Workbench، ومعمل SQL، وتمارين بحلول، وجدول السشن. شكله زي كتيب دروس تفاعلي بأرضية خضرا غامقة ولمسات مرجاني.">
+<meta name="description" content="دليل تفاعلي لتعلّم أوامر SQL باستخدام MySQL، مع أمثلة قابلة للتشغيل وتمارين محلولة وشرح DDL وDML وDQL وTCL وDCL.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -49,9 +49,9 @@ a{color:inherit}
 <header class="hero">
  <div class="wrap">
   <div>
-   <h1>أوامر SQL على MySQL، من الصفر لحد الـ JOIN</h1>
-   <p>سشن 3 ساعات: هنبني الجداول بـ DDL، نملاها ونعدّلها بـ DML، ونسألها بـ DQL. وفي الآخر لمحة سريعة عن TCL و DCL. الكود كله بصيغة MySQL، وكل مثال بيتشغل لايف جوه الصفحة.</p>
-   <div class="chips"><a class="chip" href="#setup">⚙ Workbench setup</a><a class="chip" href="#lab">▶ MySQL Lab</a><a class="chip" href="#plan">⏱ 3h plan</a><a class="chip" href="#practice">✎ Exercises</a></div>
+   <h1>تعلّم أوامر SQL على MySQL من الصفر حتى JOIN</h1>
+   <p>دليل عملي يعرّفك على إنشاء الجداول وتعديل بياناتها وكتابة الاستعلامات، مع أمثلة بصيغة MySQL يمكنك تشغيلها مباشرة داخل الصفحة.</p>
+   <div class="chips"><a class="chip" href="#setup">⚙ Workbench setup</a><a class="chip" href="#lab">▶ MySQL Lab</a><a class="chip" href="#practice">✎ Exercises</a></div>
   </div>
   <div class="tree" aria-label="تقسيم أوامر SQL">
    <div class="root">MySQL Commands</div>
@@ -78,7 +78,7 @@ a{color:inherit}
 .btn:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 </style>
 <nav class="nav"><div class="wrap scroll">
- <a href="#plan">خطة السشن</a><a href="#db">الداتا</a><a href="#ddl">DDL</a><a href="#dml">DML</a><a href="#dql">DQL</a><a href="#tcl">TCL</a><a href="#dcl">DCL</a><a href="#practice">تمارين</a><a href="#lab">المعمل</a><a href="#cheat">ملخص</a>
+ <a href="#db">قاعدة البيانات</a><a href="#ddl">DDL</a><a href="#dml">DML</a><a href="#dql">DQL</a><a href="#tcl">TCL</a><a href="#dcl">DCL</a><a href="#practice">تمارين</a><a href="#lab">المعمل</a><a href="#cheat">ملخص</a>
  <span class="dbst"><span id="st">جاري تحميل محاكي MySQL…</span><button class="btn alt" id="reset" type="button">↺ رجّع الداتا</button></span>
 </div></nav>
 
@@ -86,19 +86,7 @@ a{color:inherit}
 section{padding:56px 0;border-bottom:1px solid var(--line)}
 .lead{font-size:19px;max-width:46em;color:var(--mut)}
 .tag{display:inline-block;font:700 14px/1 "Inter Tight",sans-serif;padding:6px 10px;border-radius:7px;color:#0c1d18;margin-bottom:12px;direction:ltr}
-.plan{display:grid;gap:8px;margin-top:20px}
-.slot{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
-.slot time{font:600 14px "JetBrains Mono",monospace;color:var(--mut);direction:ltr;text-align:left}
-.bar{border-radius:10px;padding:10px 14px;color:#0c1d18;font-weight:500}
-.bar b{font-family:"Inter Tight",sans-serif}
-.bar em{font-style:normal;opacity:.75;font-size:14px;margin-inline-start:6px}
-@media(max-width:600px){.slot{grid-template-columns:1fr;gap:2px}.slot time{text-align:right}.bar{width:100%!important}}
 </style>
-<section id="plan"><div class="wrap">
- <h2>خطة الـ 3 ساعات</h2>
- <p class="lead">طول كل شريط على قد وقته. الجزء الأكبر رايح لـ DQL لأنه أكتر حاجة هيستخدموها في الشغل.</p>
- <div class="plan" id="planBars"></div>
-</div></section>
 
 <style>
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
@@ -113,17 +101,17 @@ section{padding:56px 0;border-bottom:1px solid var(--line)}
 .warn{border-color:var(--coral)}
 </style>
 <section id="db"><div class="wrap">
- <h2>الداتا اللي هنشتغل عليها</h2>
- <p class="lead">قاعدة بيانات اسمها <code>company_db</code> فيها جدولين: الأقسام والموظفين. الجدولين دول موجودين فعلًا جوه الصفحة، وأي أمر تشغّله بيأثر عليهم. لو بوظت حاجة دوس «رجّع الداتا».</p>
+ <h2>قاعدة البيانات التجريبية</h2>
+ <p class="lead">تحتوي قاعدة البيانات <code>company_db</code> على جدولين: الأقسام والموظفون. يمكنك تجربة الأوامر عليهما مباشرة؛ وإذا أردت البدء من جديد، اضغط «رجّع الداتا».</p>
  <p style="font-size:14px;color:var(--mut)">الأسماء والأرقام داتا تجريبية للشرح.</p>
  <div class="two">
   <div class="card"><h4>departments</h4><div class="scroll" id="tDept"></div></div>
   <div class="card"><h4>employees</h4><div class="scroll" id="tEmp"></div></div>
  </div>
- <div class="note">لاحظ: <b>Laila</b> مالهاش قسم (<code>dept_id = NULL</code>)، وقسم <b>Legal</b> مافيهوش موظفين. الحالتين دول هنحتاجهم لما نشرح الـ JOIN.</div>
+ <div class="note">لاحظ أن <b>Laila</b> لا تنتمي إلى قسم (<code>dept_id = NULL</code>)، وأن قسم <b>Legal</b> لا يضم موظفين. ستساعدك هاتان الحالتان على فهم أنواع الـ JOIN.</div>
 
  <h3 id="setup">نفس الداتا على MySQL Workbench</h3>
- <p>عشان الطلبة يطبّقوا على جهازهم: افتح MySQL Workbench، اعمل Query tab جديدة، الصق السكريبت ده كله ودوس ⚡ (Execute). لو شغّلته هنا في الصفحة هيرجّع الداتا لأصلها.</p>
+ <p>لتطبيق الأمثلة على جهازك، افتح MySQL Workbench وأنشئ تبويب Query جديدًا، ثم الصق السكريبت واضغط ⚡ (Execute). تشغيله هنا يعيد البيانات إلى حالتها الأصلية.</p>
  <div class="ex" data-run data-title="setup.sql"><textarea id="setupsql">DROP DATABASE IF EXISTS company_db;
 CREATE DATABASE company_db;
 USE company_db;
@@ -333,7 +321,7 @@ DELETE FROM employees
 WHERE hire_date < '2019-01-01' AND salary < 7000;</textarea></div>
  <div class="ex" data-run><textarea>DELETE FROM cairo_staff;   -- من غير WHERE: كل الصفوف راحت، بس الجدول لسه موجود
 SELECT COUNT(*) AS rows_left FROM cairo_staff;</textarea></div>
- <p>بعد الجزء ده دوس «رجّع الداتا» فوق عشان نبدأ DQL على الداتا الأصلية.</p>
+ <p>اضغط «رجّع الداتا» لإعادة البيانات إلى حالتها الأصلية قبل تجربة أوامر DQL.</p>
 </div></section>
 
 <style>
@@ -550,7 +538,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:15px;margin-top:8px;mi
 </style>
 <section id="lab"><div class="wrap">
  <h2>المعمل: اكتب أي أمر MySQL وشغّله</h2>
- <p class="lead">Ctrl + Enter بيشغّل الكود في أي صندوق في الصفحة. دوس على اسم جدول يكتبلك SELECT عليه.</p>
+ <p class="lead">اضغط Ctrl + Enter لتشغيل الكود في أي صندوق. واضغط على اسم جدول لإضافة استعلام SELECT إليه.</p>
  <div class="labg">
   <div><div class="ex" data-run data-title="MySQL Lab — company_db"><textarea id="labsql">SELECT d.name AS department, e.name, e.salary
 FROM employees e
@@ -612,16 +600,6 @@ REVOKE SELECT ON db.t FROM 'u'@'localhost';</pre></div>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-const plan=[
- ['0:00','15','مقدمة: Database و Table و SQL، التقسيمات الخمسة، وتشغيل سكريبت الداتا على Workbench','var(--lime)'],
- ['0:15','40','<b>DDL</b> — CREATE، Data Types، Constraints، ALTER، DROP/TRUNCATE','var(--ddl)'],
- ['0:55','30','<b>DML</b> — INSERT، UPDATE، DELETE + Safe Update Mode','var(--dml)'],
- ['1:25','10','بريك','var(--soft)'],
- ['1:35','55','<b>DQL</b> — SELECT، WHERE، ORDER BY، Aggregates، GROUP BY، JOIN، Subquery','var(--dql)'],
- ['2:30','15','<b>TCL</b> و <b>DCL</b> — نبذة سريعة','var(--tcl)'],
- ['2:45','15','تمارين وأسئلة','var(--dcl)']];
-$('#planBars').innerHTML=plan.map(([t,m,txt,c])=>`<div class="slot"><time>${t}</time><div class="bar" style="background:${c};width:${Math.max(38,m/55*100)}%">${txt}<em>${m} دقيقة</em></div></div>`).join('');
 
 const venn=[['INNER JOIN','المشترك بس','m'],['LEFT JOIN','كل الموظفين + المشترك','l'],['RIGHT JOIN','كل الأقسام + المشترك','r'],['LEFT UNION RIGHT','الكل (بديل FULL JOIN)','a']];
 const vsvg=k=>{const L=k==='l'||k==='a',R=k==='r'||k==='a';return `<svg viewBox="0 0 110 70" aria-hidden="true"><defs><clipPath id="c${k}"><circle cx="42" cy="35" r="28"/></clipPath></defs><circle cx="42" cy="35" r="28" fill="${L?'var(--coral)':'none'}" stroke="currentColor"/><circle cx="68" cy="35" r="28" fill="${R?'var(--coral)':'none'}" stroke="currentColor"/><circle cx="68" cy="35" r="28" clip-path="url(#c${k})" fill="var(--coral)"/><text x="28" y="39" font-size="10" fill="currentColor">emp</text><text x="70" y="39" font-size="10" fill="currentColor">dept</text></svg>`};
