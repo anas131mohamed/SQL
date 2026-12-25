@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شرح أوامر SQL</title>
+<meta name="claude:search" content="موقع تعليمي بالعربي لشرح أوامر MySQL في سشن مدتها 3 ساعات: DDL و DML و DQL بالتفصيل ونبذة عن TCL و DCL. كل الأمثلة بصيغة MySQL وبتتشغل لايف على محاكي MySQL جوه الصفحة، وفيه سكريبت إعداد لـ MySQL Workbench، ومعمل SQL، وتمارين بحلول، وجدول السشن. شكله زي كتيب دروس تفاعلي بأرضية خضرا غامقة ولمسات مرجاني.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1714);--ink:light-dark(#10201c,#e6efe9);--soft:light-dark(#f2f7ef,#12221e);--line:light-dark(#d9e4dc,#22382f);--mut:light-dark(#4f625b,#9fb3aa);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--code:#062e28;--ddl:#ff6f59;--dml:#ffc94a;--dql:#b8e986;--tcl:#8fd3ff;--dcl:#d9b8ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic","Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Arabic","Inter Tight",sans-serif;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(30px,4.5vw,46px)}h3{font-size:23px;margin-top:1.6em}
+code,textarea,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--soft);border:1px solid var(--line);padding:0 .35em;border-radius:5px;font-size:.88em;direction:ltr;unicode-bidi:isolate}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:#fff;padding:48px 0 40px}
+:root[data-theme=dark] .hero{background:#06312a}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(36px,5.5vw,56px);line-height:1.05;margin-bottom:16px}
+.hero p{color:var(--lime);font-size:18px;max-width:34em;margin:0 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 13px/1 "Inter Tight",sans-serif;padding:8px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;direction:ltr}
+.tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cat{border-radius:14px;padding:16px;color:#0c1d18;text-decoration:none;display:block;transition:transform .15s}
+.cat:hover{transform:translateY(-3px)}
+.cat b{font:700 26px/1 "Inter Tight",sans-serif;display:block;direction:ltr;text-align:right}
+.cat small{display:block;font-size:14px;margin:4px 0 10px;opacity:.85}
+.cat span{display:inline-block;direction:ltr;font:600 12px/1 "JetBrains Mono",monospace;background:rgba(0,0,0,.1);padding:5px 7px;border-radius:6px;margin:0 0 5px 4px}
+.cat.big{grid-row:span 2;min-height:210px}
+.mini{grid-column:span 3;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini .cat{opacity:.92}
+.root{grid-column:span 3;text-align:center;font:700 15px/1 "Inter Tight",sans-serif;color:var(--lime);border:1px dashed rgba(230,245,200,.5);border-radius:10px;padding:10px;direction:ltr}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.tree{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:520px){.tree{grid-template-columns:1fr}.mini,.root{grid-column:span 1}.cat.big{grid-row:auto;min-height:0}.mini{grid-template-columns:1fr 1fr}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <h1>أوامر SQL على MySQL، من الصفر لحد الـ JOIN</h1>
+   <p>سشن 3 ساعات: هنبني الجداول بـ DDL، نملاها ونعدّلها بـ DML، ونسألها بـ DQL. وفي الآخر لمحة سريعة عن TCL و DCL. الكود كله بصيغة MySQL، وكل مثال بيتشغل لايف جوه الصفحة.</p>
+   <div class="chips"><a class="chip" href="#setup">⚙ Workbench setup</a><a class="chip" href="#lab">▶ MySQL Lab</a><a class="chip" href="#plan">⏱ 3h plan</a><a class="chip" href="#practice">✎ Exercises</a></div>
+  </div>
+  <div class="tree" aria-label="تقسيم أوامر SQL">
+   <div class="root">MySQL Commands</div>
+   <a class="cat big" href="#ddl" style="background:var(--ddl)"><b>DDL</b><small>تعريف شكل البيانات</small><span>CREATE</span><span>ALTER</span><span>DROP</span><span>TRUNCATE</span><span>RENAME</span></a>
+   <a class="cat big" href="#dml" style="background:var(--dml)"><b>DML</b><small>التعامل مع الصفوف</small><span>INSERT</span><span>UPDATE</span><span>DELETE</span></a>
+   <a class="cat big" href="#dql" style="background:var(--dql)"><b>DQL</b><small>الاستعلام والقراءة</small><span>SELECT</span><span>WHERE</span><span>GROUP BY</span><span>JOIN</span></a>
+   <div class="mini">
+    <a class="cat" href="#tcl" style="background:var(--tcl)"><b>TCL</b><small>التحكم في الـ Transactions</small><span>COMMIT</span><span>ROLLBACK</span></a>
+    <a class="cat" href="#dcl" style="background:var(--dcl)"><b>DCL</b><small>الصلاحيات</small><span>GRANT</span><span>REVOKE</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{background:var(--bg);border-bottom:1px solid var(--line);z-index:20}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.nav .wrap{display:flex;gap:6px;align-items:center;white-space:nowrap;padding-block:10px}
+.nav a{text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:8px}
+.nav a:hover{background:var(--soft)}
+.dbst{margin-inline-start:auto;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex:none}
+.btn{font:600 14px/1 "IBM Plex Sans Arabic",sans-serif;border:0;border-radius:9px;padding:10px 14px;min-height:40px;cursor:pointer;background:var(--g);color:#fff}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+</style>
+<nav class="nav"><div class="wrap scroll">
+ <a href="#plan">خطة السشن</a><a href="#db">الداتا</a><a href="#ddl">DDL</a><a href="#dml">DML</a><a href="#dql">DQL</a><a href="#tcl">TCL</a><a href="#dcl">DCL</a><a href="#practice">تمارين</a><a href="#lab">المعمل</a><a href="#cheat">ملخص</a>
+ <span class="dbst"><span id="st">جاري تحميل محاكي MySQL…</span><button class="btn alt" id="reset" type="button">↺ رجّع الداتا</button></span>
+</div></nav>
+
+<style>
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.lead{font-size:19px;max-width:46em;color:var(--mut)}
+.tag{display:inline-block;font:700 14px/1 "Inter Tight",sans-serif;padding:6px 10px;border-radius:7px;color:#0c1d18;margin-bottom:12px;direction:ltr}
+.plan{display:grid;gap:8px;margin-top:20px}
+.slot{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.slot time{font:600 14px "JetBrains Mono",monospace;color:var(--mut);direction:ltr;text-align:left}
+.bar{border-radius:10px;padding:10px 14px;color:#0c1d18;font-weight:500}
+.bar b{font-family:"Inter Tight",sans-serif}
+.bar em{font-style:normal;opacity:.75;font-size:14px;margin-inline-start:6px}
+@media(max-width:600px){.slot{grid-template-columns:1fr;gap:2px}.slot time{text-align:right}.bar{width:100%!important}}
+</style>
+<section id="plan"><div class="wrap">
+ <h2>خطة الـ 3 ساعات</h2>
+ <p class="lead">طول كل شريط على قد وقته. الجزء الأكبر رايح لـ DQL لأنه أكتر حاجة هيستخدموها في الشغل.</p>
+ <div class="plan" id="planBars"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+.tbl{border-collapse:collapse;width:100%;font-size:14px;direction:ltr}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;white-space:nowrap}
+.tbl th{background:var(--soft);font-family:"Inter Tight",sans-serif}
+.tbl td.null{color:var(--mut);font-style:italic}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card h4{margin:0 0 8px;font:700 17px "JetBrains Mono",monospace;direction:ltr;text-align:left}
+.note{background:var(--soft);border-inline-start:4px solid var(--g);padding:12px 16px;border-radius:8px;margin:16px 0}
+.warn{border-color:var(--coral)}
+</style>
+<section id="db"><div class="wrap">
+ <h2>الداتا اللي هنشتغل عليها</h2>
+ <p class="lead">قاعدة بيانات اسمها <code>company_db</code> فيها جدولين: الأقسام والموظفين. الجدولين دول موجودين فعلًا جوه الصفحة، وأي أمر تشغّله بيأثر عليهم. لو بوظت حاجة دوس «رجّع الداتا».</p>
+ <p style="font-size:14px;color:var(--mut)">الأسماء والأرقام داتا تجريبية للشرح.</p>
+ <div class="two">
+  <div class="card"><h4>departments</h4><div class="scroll" id="tDept"></div></div>
+  <div class="card"><h4>employees</h4><div class="scroll" id="tEmp"></div></div>
+ </div>
+ <div class="note">لاحظ: <b>Laila</b> مالهاش قسم (<code>dept_id = NULL</code>)، وقسم <b>Legal</b> مافيهوش موظفين. الحالتين دول هنحتاجهم لما نشرح الـ JOIN.</div>
+
+ <h3 id="setup">نفس الداتا على MySQL Workbench</h3>
+ <p>عشان الطلبة يطبّقوا على جهازهم: افتح MySQL Workbench، اعمل Query tab جديدة، الصق السكريبت ده كله ودوس ⚡ (Execute). لو شغّلته هنا في الصفحة هيرجّع الداتا لأصلها.</p>
+ <div class="ex" data-run data-title="setup.sql"><textarea id="setupsql">DROP DATABASE IF EXISTS company_db;
+CREATE DATABASE company_db;
+USE company_db;
+
+CREATE TABLE departments (
+  id       INT AUTO_INCREMENT PRIMARY KEY,
+  name     VARCHAR(30) NOT NULL,
+  location VARCHAR(30)
+);
+
+INSERT INTO departments (name, location) VALUES
+  ('IT', 'Cairo'), ('HR', 'Giza'), ('Sales', 'Alexandria'), ('Legal', 'Cairo');
+
+CREATE TABLE employees (
+  id        INT AUTO_INCREMENT PRIMARY KEY,
+  name      VARCHAR(50) NOT NULL,
+  dept_id   INT,
+  salary    DECIMAL(10,2),
+  hire_date DATE,
+  city      VARCHAR(30),
+  FOREIGN KEY (dept_id) REFERENCES departments(id)
+);
+
+INSERT INTO employees (name, dept_id, salary, hire_date, city) VALUES
+  ('Ahmed',   1,    12000, '2020-02-10', 'Cairo'),
+  ('Mona',    1,    15000, '2018-07-01', 'Giza'),
+  ('Omar',    2,     8000, '2021-09-15', 'Cairo'),
+  ('Sara',    3,     9500, '2019-11-20', 'Alexandria'),
+  ('Youssef', 3,     7000, '2022-01-05', 'Alexandria'),
+  ('Nour',    1,    11000, '2023-04-12', 'Cairo'),
+  ('Khaled',  2,     6500, '2017-03-30', 'Giza'),
+  ('Hana',    3,    10500, '2020-08-18', 'Cairo'),
+  ('Mostafa', 1,     9000, '2024-02-01', 'Mansoura'),
+  ('Laila',   NULL,  7500, '2023-10-10', 'Giza');</textarea></div>
+ <div class="note">الأمثلة في الصفحة بتتشغل على <b>محاكي MySQL</b> جوه المتصفح، لأن MySQL الحقيقي محتاج سيرفر. الكود نفسه هو هو اللي هتكتبه في Workbench، بس رسايل الأخطاء ممكن تختلف شوية في الصياغة، وأوامر الصلاحيات (DCL) محتاجة سيرفر حقيقي.</div>
+</div></section>
+
+<style>
+.ex{margin:18px 0;border-radius:14px;overflow:hidden;background:var(--code);color:var(--lime)}
+.ex .hd{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.06);flex-wrap:wrap}
+.ex .hd strong{font-size:14px;font-weight:500;color:#fff;margin-inline-end:auto;direction:ltr}
+.ex .hd .btn{background:var(--coral);color:#1a0d09;padding:8px 12px;min-height:36px}
+.ex .hd .btn.alt{background:rgba(255,255,255,.1);color:#fff;border:0}
+.ex .only{font-size:12px;color:#ffd2c9;background:rgba(255,111,89,.18);padding:5px 8px;border-radius:6px}
+.ex textarea{display:block;width:100%;border:0;resize:vertical;background:transparent;color:var(--lime);font-size:15px;line-height:1.6;padding:14px 16px;direction:ltr;text-align:left;tab-size:2;min-height:60px}
+.ex textarea:focus{outline:none;background:rgba(255,255,255,.03)}
+.out{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px;max-height:360px;overflow:auto}
+.out:empty{display:none}
+.out .ok{color:light-dark(#0b6b4a,#8fe0b6);font:500 14px "JetBrains Mono",monospace;direction:ltr;text-align:left;margin:2px 0 8px}
+.out .err{color:var(--coral);font:600 14px "JetBrains Mono",monospace;direction:ltr;text-align:left}
+.out .cnt{font:13px "JetBrains Mono",monospace;color:var(--mut);margin:4px 0 10px;direction:ltr;text-align:left}
+.ex:has(+.out:not(:empty)){border-radius:14px 14px 0 0}
+.k{font-family:"Inter Tight",sans-serif;font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.grid3 .card b{font-family:"JetBrains Mono",monospace;direction:ltr;display:block;text-align:left;font-size:15px}
+.grid3 .card p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+table.cmp{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:10px;text-align:start;vertical-align:top}
+table.cmp th{background:var(--soft)}
+</style>
+<section id="ddl"><div class="wrap">
+ <span class="tag" style="background:var(--ddl)">DDL — Data Definition Language</span>
+ <h2>DDL: بنبني شكل الجدول قبل ما نحط فيه داتا</h2>
+ <p class="lead">أوامر DDL بتتعامل مع <b>الهيكل</b> نفسه: قاعدة البيانات، الجداول، الأعمدة، والقيود. مش بتلمس الصفوف واحد واحد. وفي MySQL أي أمر DDL بيعمل <b>COMMIT</b> لوحده (Implicit commit)، يعني مينفعش ترجع فيه بـ ROLLBACK.</p>
+
+ <h3>1. CREATE DATABASE و USE</h3>
+ <p>أول خطوة: نعمل قاعدة البيانات، وبعدين نقول لـ MySQL هنشتغل عليها بـ USE.</p>
+ <div class="ex" data-run><textarea>CREATE DATABASE IF NOT EXISTS company_db;
+USE company_db;
+SHOW TABLES;          -- يعرض الجداول اللي جوه القاعدة</textarea></div>
+
+ <h3>2. أنواع البيانات في MySQL</h3>
+ <p>كل عمود لازم نحدد نوعه. أشهر الأنواع:</p>
+ <div class="grid3">
+  <div class="card"><b>INT</b><p>أرقام صحيحة: العمر، الـ id، الكمية</p></div>
+  <div class="card"><b>DECIMAL(10,2)</b><p>أرقام بكسور بدقة ثابتة: المرتبات والفلوس. 10 أرقام منهم 2 بعد العلامة</p></div>
+  <div class="card"><b>VARCHAR(n)</b><p>نص طوله متغير لحد n حرف: الأسماء والإيميلات</p></div>
+  <div class="card"><b>CHAR(n)</b><p>نص طوله ثابت: كود الدولة 'EG'</p></div>
+  <div class="card"><b>TEXT</b><p>نص طويل: وصف، تعليق، مقال</p></div>
+  <div class="card"><b>DATE / DATETIME</b><p>'2025-01-31' أو '2025-01-31 14:30:00'</p></div>
+  <div class="card"><b>BOOLEAN</b><p>MySQL بيخزنه TINYINT(1): يعني 0 أو 1</p></div>
+  <div class="card"><b>ENUM('M','F')</b><p>قيمة من ليستة ثابتة بس</p></div>
+ </div>
+
+ <h3>3. CREATE TABLE: إنشاء جدول</h3>
+ <p>بنكتب اسم الجدول، وجوه القوسين كل عمود ونوعه والقيود بتاعته. <code>AUTO_INCREMENT</code> بيخلي MySQL يدي كل صف جديد id لوحده (1، 2، 3…). جرّب تعمل جدول للطلبة:</p>
+ <div class="ex" data-run><textarea>CREATE TABLE students (
+  id       INT AUTO_INCREMENT PRIMARY KEY,
+  name     VARCHAR(50) NOT NULL,
+  email    VARCHAR(100) UNIQUE,
+  age      INT CHECK (age >= 16),
+  city     VARCHAR(30) DEFAULT 'Cairo',
+  dept_id  INT,
+  FOREIGN KEY (dept_id) REFERENCES departments(id)
+);</textarea></div>
+ <p>عشان تشوف شكل الجدول اللي عملته:</p>
+ <div class="ex" data-run><textarea>DESCRIBE students;     -- أو DESC students;</textarea></div>
+
+ <h3>4. القيود (Constraints)</h3>
+ <p>القيود هي القواعد اللي بتحمي الداتا من إنها تدخل غلط.</p>
+ <table class="cmp stack">
+  <thead><tr><th>القيد</th><th>معناه</th><th>مثال من الجدول اللي فوق</th></tr></thead>
+  <tbody>
+   <tr><td><code>PRIMARY KEY</code></td><td>مميز لكل صف: مايتكررش ومايبقاش فاضي</td><td><code>id</code></td></tr>
+   <tr><td><code>AUTO_INCREMENT</code></td><td>MySQL بيملاه لوحده برقم بيزيد</td><td><code>id</code></td></tr>
+   <tr><td><code>NOT NULL</code></td><td>لازم يتكتب فيه قيمة</td><td><code>name</code></td></tr>
+   <tr><td><code>UNIQUE</code></td><td>مايتكررش بين الصفوف (بس ممكن يبقى NULL)</td><td><code>email</code></td></tr>
+   <tr><td><code>CHECK</code></td><td>شرط لازم القيمة تحققه (من MySQL 8.0.16)</td><td><code>age >= 16</code></td></tr>
+   <tr><td><code>DEFAULT</code></td><td>قيمة افتراضية لو ماكتبتش حاجة</td><td><code>'Cairo'</code></td></tr>
+   <tr><td><code>FOREIGN KEY</code></td><td>بيربط عمود بالـ Primary Key بتاع جدول تاني</td><td><code>dept_id → departments.id</code></td></tr>
+  </tbody>
+ </table>
+ <p>جرّب تدخل طالب سنه 12: الـ CHECK هيرفض.</p>
+ <div class="ex" data-run><textarea>INSERT INTO students (name, age) VALUES ('Ali', 12);</textarea></div>
+ <p>وجرّب تربطه بقسم مش موجود: الـ FOREIGN KEY هيرفض.</p>
+ <div class="ex" data-run><textarea>INSERT INTO students (name, age, dept_id) VALUES ('Ali', 19, 99);</textarea></div>
+ <p>دلوقتي إدخال صحيح. لاحظ إن الـ id اتملى لوحده، والـ city أخدت الـ DEFAULT:</p>
+ <div class="ex" data-run><textarea>INSERT INTO students (name, email, age) VALUES ('Ali', 'ali@mail.com', 19);
+SELECT * FROM students;</textarea></div>
+
+ <h3>5. ALTER TABLE: التعديل على جدول موجود</h3>
+ <p>بنستخدمه لما الجدول يبقى فيه داتا ومش عايزين نمسحه. أشهر استخداماته في MySQL:</p>
+ <div class="ex" data-run><textarea>-- إضافة عمود جديد (AFTER بتحدد مكانه)
+ALTER TABLE students ADD COLUMN phone VARCHAR(15) AFTER name;</textarea></div>
+ <div class="ex" data-run><textarea>-- تغيير نوع أو قيود عمود موجود
+ALTER TABLE students MODIFY COLUMN phone VARCHAR(20) NOT NULL DEFAULT '';</textarea></div>
+ <div class="ex" data-run><textarea>-- تغيير اسم عمود (MySQL 8)
+ALTER TABLE students RENAME COLUMN phone TO mobile;</textarea></div>
+ <div class="ex" data-run><textarea>-- حذف عمود
+ALTER TABLE students DROP COLUMN mobile;</textarea></div>
+ <div class="ex" data-run><textarea>-- تغيير اسم الجدول كله
+RENAME TABLE students TO learners;     -- أو: ALTER TABLE students RENAME TO learners;
+SHOW TABLES;</textarea></div>
+
+ <h3>6. TRUNCATE و DROP: المسح</h3>
+ <p>TRUNCATE بيفضّي الجدول ويرجّع عداد الـ AUTO_INCREMENT للأول:</p>
+ <div class="ex" data-run><textarea>TRUNCATE TABLE learners;
+INSERT INTO learners (name, age) VALUES ('Mai', 20);
+SELECT * FROM learners;       -- الـ id رجع 1</textarea></div>
+ <p>DROP بيمسح الجدول كله: الهيكل والداتا.</p>
+ <div class="ex" data-run><textarea>DROP TABLE IF EXISTS learners;    -- IF EXISTS عشان مايطلعش Error لو مش موجود
+SHOW TABLES;</textarea></div>
+
+ <h3>الفرق بين DELETE و TRUNCATE و DROP</h3>
+ <p>دي من أشهر أسئلة الإنترفيو، فاستاهل جدول لوحدها:</p>
+ <table class="cmp stack">
+  <thead><tr><th></th><th>DELETE</th><th>TRUNCATE</th><th>DROP</th></tr></thead>
+  <tbody>
+   <tr><td><b>النوع</b></td><td>DML</td><td>DDL</td><td>DDL</td></tr>
+   <tr><td><b>بيمسح إيه</b></td><td>صفوف معينة أو كلها</td><td>كل الصفوف</td><td>الجدول بالكامل</td></tr>
+   <tr><td><b>WHERE</b></td><td>ينفع</td><td>لا</td><td>لا</td></tr>
+   <tr><td><b>الهيكل بيفضل؟</b></td><td>أيوه</td><td>أيوه</td><td>لا</td></tr>
+   <tr><td><b>ROLLBACK</b></td><td>ينفع جوه Transaction</td><td>لا (Implicit commit)</td><td>لا (Implicit commit)</td></tr>
+   <tr><td><b>السرعة</b></td><td>الأبطأ (صف صف)</td><td>سريع جدًا</td><td>سريع جدًا</td></tr>
+   <tr><td><b>AUTO_INCREMENT</b></td><td>بيكمّل من آخر رقم</td><td>بيرجع لـ 1</td><td>بيتمسح مع الجدول</td></tr>
+  </tbody>
+ </table>
+</div></section>
+
+<section id="dml"><div class="wrap">
+ <span class="tag" style="background:var(--dml)">DML — Data Manipulation Language</span>
+ <h2>DML: بنضيف ونعدّل ونمسح صفوف</h2>
+ <p class="lead">بعد ما الجدول اتبنى، أوامر DML هي اللي بتشتغل على الداتا جواه. MySQL بيحفظها على طول (autocommit)، إلا لو كنت جوه Transaction، ساعتها تقدر ترجع فيها بـ ROLLBACK.</p>
+
+ <h3>1. INSERT: إضافة صفوف</h3>
+ <p>بنكتب أسماء الأعمدة، ومش بنكتب الـ id لأنه AUTO_INCREMENT:</p>
+ <div class="ex" data-run><textarea>INSERT INTO employees (name, dept_id, salary, hire_date, city)
+VALUES ('Tarek', 2, 9500, '2024-03-01', 'Giza');
+
+SELECT * FROM employees WHERE name = 'Tarek';</textarea></div>
+ <p>تقدر تضيف كذا صف في أمر واحد:</p>
+ <div class="ex" data-run><textarea>INSERT INTO employees (name, dept_id, salary, hire_date, city)
+VALUES
+  ('Rana',  1, 11000, '2024-06-15', 'Cairo'),
+  ('Hazem', 3,  7000, '2025-01-10', 'Alexandria');</textarea></div>
+ <p>ولو مش هتكتب كل الأعمدة، اللي مش مكتوب ياخد NULL أو قيمته الـ DEFAULT:</p>
+ <div class="ex" data-run><textarea>INSERT INTO employees (name, salary) VALUES ('Dina', 6000);
+SELECT * FROM employees WHERE name = 'Dina';</textarea></div>
+ <p>وممكن تنسخ صفوف من نتيجة SELECT (اسمها INSERT INTO … SELECT):</p>
+ <div class="ex" data-run><textarea>CREATE TABLE cairo_staff (id INT, name VARCHAR(50));
+
+INSERT INTO cairo_staff (id, name)
+SELECT id, name FROM employees WHERE city = 'Cairo';
+
+SELECT * FROM cairo_staff;</textarea></div>
+
+ <h3>2. UPDATE: تعديل قيم موجودة</h3>
+ <p>الشكل العام: <code>UPDATE table SET col = value WHERE condition;</code></p>
+ <div class="ex" data-run><textarea>UPDATE employees
+SET salary = 13000
+WHERE id = 2;</textarea></div>
+ <p>تعديل أكتر من عمود مرة واحدة، أو تعديل بمعادلة:</p>
+ <div class="ex" data-run><textarea>-- زيادة 10% لقسم IT ونقلهم كلهم القاهرة
+UPDATE employees
+SET salary = salary * 1.10,
+    city   = 'Cairo'
+WHERE dept_id = 1;
+
+SELECT name, salary, city FROM employees WHERE dept_id = 1;</textarea></div>
+ <div class="note warn"><b>أخطر غلطة في SQL:</b> UPDATE أو DELETE من غير WHERE. الأمر هيتنفذ على <b>كل</b> صفوف الجدول. عادة كويسة: اكتب الـ SELECT بنفس الـ WHERE الأول وشوف الصفوف، وبعدين حوّله UPDATE.<br><br>عشان كده MySQL Workbench بيشتغل بـ <b>Safe Update Mode</b>: بيرفض UPDATE أو DELETE من غير WHERE على الـ Primary Key. لو احتجت تقفله مؤقتًا: <code>SET SQL_SAFE_UPDATES = 0;</code> وبعد ما تخلص رجّعه <code>= 1</code>.</div>
+
+ <h3>3. DELETE: مسح صفوف</h3>
+ <div class="ex" data-run><textarea>DELETE FROM employees
+WHERE name = 'Dina';</textarea></div>
+ <div class="ex" data-run><textarea>-- مسح بشرط أوسع
+DELETE FROM employees
+WHERE hire_date < '2019-01-01' AND salary < 7000;</textarea></div>
+ <div class="ex" data-run><textarea>DELETE FROM cairo_staff;   -- من غير WHERE: كل الصفوف راحت، بس الجدول لسه موجود
+SELECT COUNT(*) AS rows_left FROM cairo_staff;</textarea></div>
+ <p>بعد الجزء ده دوس «رجّع الداتا» فوق عشان نبدأ DQL على الداتا الأصلية.</p>
+</div></section>
+
+<style>
+.order{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:16px 0}
+.order div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:600 14px "JetBrains Mono",monospace;text-align:center}
+.order div i{display:block;font:500 12px "IBM Plex Sans Arabic",sans-serif;color:var(--mut);font-style:normal}
+.order span{align-self:center;color:var(--coral);font-weight:700}
+.venn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.venn figure{margin:0;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px}
+.venn svg{width:110px;height:70px}
+.venn figcaption{font:600 14px "JetBrains Mono",monospace}
+.venn p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+</style>
+<section id="dql"><div class="wrap">
+ <span class="tag" style="background:var(--dql)">DQL — Data Query Language</span>
+ <h2>DQL: بنسأل الداتا وناخد إجابة</h2>
+ <p class="lead">DQL كلها أمر واحد: <b>SELECT</b>. بس الأمر ده فيه أجزاء كتير (WHERE، ORDER BY، GROUP BY، JOIN…) وكل جزء بيضيّق أو يرتّب أو يلخّص النتيجة. وهو أمر قراءة بس، مابيغيرش أي حاجة في الداتا.</p>
+
+ <h3>1. SELECT الأساسي</h3>
+ <div class="ex" data-run><textarea>SELECT * FROM employees;   -- كل الأعمدة</textarea></div>
+ <div class="ex" data-run><textarea>SELECT name, salary FROM employees;   -- أعمدة معينة بس</textarea></div>
+ <p><b>Alias</b> بـ AS: اسم مؤقت للعمود أو الجدول في النتيجة، ومعاه ممكن نعمل حسابات:</p>
+ <div class="ex" data-run><textarea>SELECT name        AS employee,
+       salary * 12 AS yearly_salary
+FROM employees;</textarea></div>
+ <p><b>DISTINCT</b> بيشيل التكرار:</p>
+ <div class="ex" data-run><textarea>SELECT DISTINCT city FROM employees;</textarea></div>
+ <p>ودوال MySQL مشهورة على النصوص والتواريخ:</p>
+ <div class="ex" data-run><textarea>SELECT CONCAT(name, ' - ', city) AS info,
+       UPPER(name)                AS upper_name,
+       LENGTH(name)               AS letters,
+       YEAR(hire_date)            AS hired_in
+FROM employees;</textarea></div>
+
+ <h3>2. WHERE: فلترة الصفوف</h3>
+ <div class="ex" data-run><textarea>SELECT name, salary FROM employees
+WHERE salary > 10000;</textarea></div>
+ <p>أدوات المقارنة:</p>
+ <div class="grid3">
+  <div class="card"><b>= , &lt;&gt; , != </b><p>يساوي، لا يساوي</p></div>
+  <div class="card"><b>&gt; , &lt; , &gt;= , &lt;=</b><p>أكبر، أصغر</p></div>
+  <div class="card"><b>BETWEEN a AND b</b><p>في المدى ده (شامل الطرفين)</p></div>
+  <div class="card"><b>IN (a, b, c)</b><p>واحدة من القيم دي</p></div>
+  <div class="card"><b>LIKE 'A%'</b><p>بحث في النص: <code>%</code> أي عدد حروف، <code>_</code> حرف واحد</p></div>
+  <div class="card"><b>IS NULL / IS NOT NULL</b><p>فاضي ولا لأ (مينفعش تكتب <code>= NULL</code>)</p></div>
+ </div>
+ <div class="ex" data-run><textarea>SELECT name, city FROM employees
+WHERE city IN ('Cairo', 'Giza');</textarea></div>
+ <div class="ex" data-run><textarea>SELECT name, salary FROM employees
+WHERE salary BETWEEN 8000 AND 12000;</textarea></div>
+ <div class="ex" data-run><textarea>SELECT name FROM employees
+WHERE name LIKE 'M%';      -- يبدأ بـ M</textarea></div>
+ <div class="ex" data-run><textarea>SELECT name, dept_id FROM employees
+WHERE dept_id IS NULL;</textarea></div>
+ <p>ونجمع شروط بـ <b>AND</b> و <b>OR</b> و <b>NOT</b>. خلي بالك: AND بتتنفذ قبل OR، فاستخدم أقواس:</p>
+ <div class="ex" data-run><textarea>SELECT name, city, salary FROM employees
+WHERE (city = 'Cairo' OR city = 'Giza')
+  AND salary >= 9000;</textarea></div>
+
+ <h3>3. ORDER BY و LIMIT: الترتيب وعدد النتائج</h3>
+ <div class="ex" data-run><textarea>SELECT name, salary FROM employees
+ORDER BY salary DESC;      -- ASC تصاعدي (الافتراضي)، DESC تنازلي</textarea></div>
+ <div class="ex" data-run><textarea>-- أعلى 3 مرتبات
+SELECT name, salary FROM employees
+ORDER BY salary DESC
+LIMIT 3;</textarea></div>
+ <div class="ex" data-run><textarea>-- الصفحة التانية: نعدّي أول 3 وناخد 3 (Pagination)
+SELECT name, salary FROM employees
+ORDER BY salary DESC
+LIMIT 3 OFFSET 3;          -- في MySQL كمان: LIMIT 3, 3</textarea></div>
+ <div class="ex" data-run><textarea>-- ترتيب بعمودين: المدينة الأول، وجوه كل مدينة بالمرتب
+SELECT name, city, salary FROM employees
+ORDER BY city ASC, salary DESC;</textarea></div>
+
+ <h3>4. Aggregate Functions: دوال التجميع</h3>
+ <p>بتاخد صفوف كتير وترجع رقم واحد: <code>COUNT</code> العدد، <code>SUM</code> المجموع، <code>AVG</code> المتوسط، <code>MIN</code> و <code>MAX</code>.</p>
+ <div class="ex" data-run><textarea>SELECT COUNT(*)              AS employees,
+       SUM(salary)           AS total_payroll,
+       ROUND(AVG(salary), 0) AS avg_salary,
+       MIN(salary)           AS lowest,
+       MAX(salary)           AS highest
+FROM employees;</textarea></div>
+ <div class="note"><code>COUNT(*)</code> بيعد كل الصفوف، لكن <code>COUNT(dept_id)</code> بيتجاهل الـ NULL. جرّبهم الاتنين وقارن.</div>
+
+ <h3>5. GROUP BY و HAVING: التجميع حسب مجموعة</h3>
+ <p>GROUP BY بتقسم الصفوف لمجموعات، والدالة بتتحسب لكل مجموعة لوحدها:</p>
+ <div class="ex" data-run><textarea>SELECT dept_id, COUNT(*) AS staff, ROUND(AVG(salary)) AS avg_salary
+FROM employees
+GROUP BY dept_id;</textarea></div>
+ <p>HAVING زي WHERE بس على المجموعات بعد التجميع:</p>
+ <div class="ex" data-run><textarea>SELECT city, COUNT(*) AS staff
+FROM employees
+GROUP BY city
+HAVING COUNT(*) >= 2;</textarea></div>
+ <div class="note"><b>WHERE مقابل HAVING:</b> WHERE بتفلتر الصفوف <b>قبل</b> التجميع ومينفعش تستخدم فيها COUNT أو SUM. HAVING بتفلتر المجموعات <b>بعد</b> التجميع.</div>
+
+ <h3>6. JOIN: ربط جدولين</h3>
+ <p>الموظف عنده <code>dept_id</code> بس، واسم القسم في جدول تاني. الـ JOIN بيجيب الاتنين في نتيجة واحدة عن طريق العمود المشترك.</p>
+ <div class="venn" id="venn"></div>
+ <div class="ex" data-run><textarea>-- INNER JOIN: الموظفين اللي ليهم قسم بس (Laila و Legal مش هيظهروا)
+SELECT e.name, d.name AS department
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.id;</textarea></div>
+ <div class="ex" data-run><textarea>-- LEFT JOIN: كل الموظفين، حتى اللي مالهوش قسم (Laila هتظهر بـ NULL)
+SELECT e.name, d.name AS department
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.id;</textarea></div>
+ <div class="ex" data-run><textarea>-- RIGHT JOIN: كل الأقسام، حتى اللي مافيهاش موظفين (Legal هيظهر)
+SELECT e.name, d.name AS department
+FROM employees e
+RIGHT JOIN departments d ON e.dept_id = d.id;</textarea></div>
+ <p>MySQL <b>مافيهوش FULL OUTER JOIN</b>. بنعمله بإننا نجمع LEFT و RIGHT بـ UNION (اللي بتشيل الصفوف المتكررة):</p>
+ <div class="ex" data-run><textarea>SELECT e.name, d.name AS department
+FROM employees e LEFT JOIN departments d ON e.dept_id = d.id
+UNION
+SELECT e.name, d.name
+FROM employees e RIGHT JOIN departments d ON e.dept_id = d.id;</textarea></div>
+ <p>وبنجمع JOIN مع GROUP BY عشان نطلع تقرير حقيقي. <code>IFNULL</code> بتحط قيمة بدل الـ NULL:</p>
+ <div class="ex" data-run><textarea>SELECT d.name                AS department,
+       COUNT(e.id)           AS staff,
+       IFNULL(SUM(e.salary), 0) AS payroll
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.id
+GROUP BY d.name
+ORDER BY payroll DESC;</textarea></div>
+
+ <h3>7. Subquery: استعلام جوه استعلام</h3>
+ <div class="ex" data-run><textarea>-- مين بياخد أكتر من متوسط المرتبات؟
+SELECT name, salary FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);</textarea></div>
+ <div class="ex" data-run><textarea>-- موظفين الأقسام اللي في Cairo
+SELECT name FROM employees
+WHERE dept_id IN (SELECT id FROM departments WHERE location = 'Cairo');</textarea></div>
+
+ <h3>8. الترتيب اللي MySQL بينفذ بيه الـ SELECT</h3>
+ <p>إحنا بنكتب SELECT الأول، لكن الداتابيز بتنفذ بالترتيب ده. ده بيفسر ليه مينفعش تستخدم Alias من الـ SELECT جوه WHERE:</p>
+ <div class="order">
+  <div>FROM / JOIN<i>الجداول</i></div><span>←</span>
+  <div>WHERE<i>فلترة صفوف</i></div><span>←</span>
+  <div>GROUP BY<i>تجميع</i></div><span>←</span>
+  <div>HAVING<i>فلترة مجموعات</i></div><span>←</span>
+  <div>SELECT<i>الأعمدة</i></div><span>←</span>
+  <div>ORDER BY<i>ترتيب</i></div><span>←</span>
+  <div>LIMIT<i>عدد</i></div>
+ </div>
+</div></section>
+
+<section id="tcl"><div class="wrap">
+ <span class="tag" style="background:var(--tcl)">TCL — Transaction Control Language</span>
+ <h2>TCL: يا كله يتنفذ يا ولا حاجة</h2>
+ <p class="lead">الـ Transaction هي مجموعة أوامر بتتعامل كوحدة واحدة. المثال الكلاسيكي: تحويل فلوس، تخصم من حساب وتضيف لحساب. لو واحدة نجحت والتانية فشلت تبقى مصيبة. MySQL شغال بـ <code>autocommit = 1</code>، فلازم تبدأ بـ START TRANSACTION عشان تقدر ترجع.</p>
+ <div class="grid3">
+  <div class="card"><b>START TRANSACTION</b><p>بداية الـ Transaction (أو BEGIN)</p></div>
+  <div class="card"><b>COMMIT</b><p>احفظ التغييرات نهائي</p></div>
+  <div class="card"><b>ROLLBACK</b><p>الغي كل اللي حصل من أول START</p></div>
+  <div class="card"><b>SAVEPOINT name</b><p>نقطة حفظ ترجع لها بـ ROLLBACK TO SAVEPOINT</p></div>
+ </div>
+ <div class="ex" data-run><textarea>START TRANSACTION;
+UPDATE employees SET salary = 0 WHERE salary > 0;   -- غلطة: صفّرنا الكل!
+SELECT name, salary FROM employees LIMIT 3;</textarea></div>
+ <div class="ex" data-run><textarea>ROLLBACK;                                           -- الحمد لله
+SELECT name, salary FROM employees LIMIT 3;</textarea></div>
+ <p>ومع SAVEPOINT تقدر ترجع لنص الطريق بس:</p>
+ <div class="ex" data-run><textarea>START TRANSACTION;
+UPDATE employees SET salary = salary + 1000 WHERE dept_id = 1;
+SAVEPOINT after_it;
+UPDATE employees SET salary = 0 WHERE dept_id = 2;
+ROLLBACK TO SAVEPOINT after_it;     -- تلغي تصفير HR بس
+COMMIT;                             -- زيادة IT اتحفظت
+SELECT name, dept_id, salary FROM employees WHERE dept_id IN (1, 2);</textarea></div>
+</div></section>
+
+<section id="dcl"><div class="wrap">
+ <span class="tag" style="background:var(--dcl)">DCL — Data Control Language</span>
+ <h2>DCL: مين يقدر يعمل إيه</h2>
+ <p class="lead">أوامر الصلاحيات. الـ DBA بيستخدمها عشان يدي كل يوزر اللي محتاجه بس. مثلًا محلل البيانات ياخد SELECT بس، مش DELETE.</p>
+ <div class="ex" data-only="محتاج MySQL Server حقيقي، جرّبه في Workbench"><textarea>CREATE USER 'ahmed'@'localhost' IDENTIFIED BY 'Str0ng_Pass';
+
+GRANT SELECT, INSERT ON company_db.employees TO 'ahmed'@'localhost';
+GRANT ALL PRIVILEGES ON company_db.* TO 'ahmed'@'localhost';   -- كل الصلاحيات على القاعدة
+
+SHOW GRANTS FOR 'ahmed'@'localhost';
+
+REVOKE INSERT ON company_db.employees FROM 'ahmed'@'localhost';
+DROP USER 'ahmed'@'localhost';</textarea></div>
+</div></section>
+
+<style>
+.ex-list{counter-reset:q;display:grid;gap:12px}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.q p{margin:0}
+.q p::before{counter-increment:q;content:counter(q) ". ";font-weight:700;color:var(--coral)}
+.q .lv{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;color:#0c1d18;margin-inline-start:6px;font-family:"Inter Tight",sans-serif}
+details summary{cursor:pointer;color:var(--mut);font-size:15px;margin-top:8px;min-height:32px}
+</style>
+<section id="practice"><div class="wrap">
+ <h2>تمارين للطلبة</h2>
+ <p class="lead">اسيبهم يحاولوا 3 دقايق على كل سؤال، وبعدين افتح الحل وشغله.</p>
+ <div class="ex-list" id="qs"></div>
+</div></section>
+
+<style>
+#lab{background:var(--g);color:#fff}
+:root[data-theme=dark] #lab{background:#06312a}
+#lab h2{color:#fff}#lab .lead{color:var(--lime)}
+.labg{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px}
+@media(max-width:800px){.labg{grid-template-columns:1fr}}
+.schema{background:rgba(0,0,0,.2);border-radius:14px;padding:14px;font-size:14px}
+.schema button{display:block;width:100%;text-align:left;direction:ltr;background:none;border:0;color:#fff;font:600 15px "JetBrains Mono",monospace;padding:8px 6px;cursor:pointer;border-radius:6px}
+.schema button:hover{background:rgba(255,255,255,.08)}
+.schema div div{direction:ltr;color:var(--lime);opacity:.8;font:13px/1.6 "JetBrains Mono",monospace;padding:0 6px 8px}
+#lab .ex{background:rgba(0,0,0,.28)}
+#lab textarea{min-height:200px}
+</style>
+<section id="lab"><div class="wrap">
+ <h2>المعمل: اكتب أي أمر MySQL وشغّله</h2>
+ <p class="lead">Ctrl + Enter بيشغّل الكود في أي صندوق في الصفحة. دوس على اسم جدول يكتبلك SELECT عليه.</p>
+ <div class="labg">
+  <div><div class="ex" data-run data-title="MySQL Lab — company_db"><textarea id="labsql">SELECT d.name AS department, e.name, e.salary
+FROM employees e
+JOIN departments d ON d.id = e.dept_id
+ORDER BY e.salary DESC;</textarea></div></div>
+  <div class="schema"><b>الجداول الموجودة</b><div id="schema" style="padding-top:6px"></div></div>
+ </div>
+</div></section>
+
+<style>
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cheat .card{border-top:6px solid}
+.cheat pre{margin:8px 0 0;font-size:13px;line-height:1.7;direction:ltr;text-align:left;background:var(--soft);padding:10px;border-radius:8px}
+footer{padding:28px 0;color:var(--mut);font-size:14px}
+</style>
+<section id="cheat"><div class="wrap">
+ <h2>ملخص MySQL في صفحة واحدة</h2>
+ <div class="cheat">
+  <div class="card" style="border-color:var(--ddl)"><b class="k">DDL</b> — الهيكل
+<pre>CREATE DATABASE db; USE db;
+SHOW TABLES; DESCRIBE t;
+CREATE TABLE t (
+  id INT AUTO_INCREMENT PRIMARY KEY, ...);
+ALTER TABLE t ADD COLUMN c INT;
+ALTER TABLE t MODIFY COLUMN c BIGINT;
+ALTER TABLE t RENAME COLUMN c TO c2;
+ALTER TABLE t DROP COLUMN c2;
+RENAME TABLE t TO t2;
+TRUNCATE TABLE t;  DROP TABLE t;</pre></div>
+  <div class="card" style="border-color:var(--dml)"><b class="k">DML</b> — الصفوف
+<pre>INSERT INTO t (a, b) VALUES (1, 'x');
+INSERT INTO t (a, b) VALUES (1,'x'),(2,'y');
+UPDATE t SET a = 2 WHERE id = 5;
+DELETE FROM t WHERE id = 5;
+SET SQL_SAFE_UPDATES = 0;</pre></div>
+  <div class="card" style="border-color:var(--dql)"><b class="k">DQL</b> — القراءة
+<pre>SELECT col, AGG(col)
+FROM t1 JOIN t2 ON ...
+WHERE ...
+GROUP BY col
+HAVING AGG(col) ...
+ORDER BY col DESC
+LIMIT n OFFSET m;</pre></div>
+  <div class="card" style="border-color:var(--tcl)"><b class="k">TCL + DCL</b>
+<pre>START TRANSACTION; ... COMMIT;
+START TRANSACTION; ... ROLLBACK;
+SAVEPOINT s1;
+ROLLBACK TO SAVEPOINT s1;
+CREATE USER 'u'@'localhost'
+  IDENTIFIED BY '...';
+GRANT SELECT ON db.t TO 'u'@'localhost';
+REVOKE SELECT ON db.t FROM 'u'@'localhost';</pre></div>
+ </div>
+</div></section>
+<footer><div class="wrap">الكود كله بصيغة MySQL 8. جوه الصفحة بيتشغّل على محاكي في المتصفح، فرسايل الأخطاء ممكن تختلف شوية عن Workbench، والصلاحيات محتاجة سيرفر حقيقي.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const plan=[
+ ['0:00','15','مقدمة: Database و Table و SQL، التقسيمات الخمسة، وتشغيل سكريبت الداتا على Workbench','var(--lime)'],
+ ['0:15','40','<b>DDL</b> — CREATE، Data Types، Constraints، ALTER، DROP/TRUNCATE','var(--ddl)'],
+ ['0:55','30','<b>DML</b> — INSERT، UPDATE، DELETE + Safe Update Mode','var(--dml)'],
+ ['1:25','10','بريك','var(--soft)'],
+ ['1:35','55','<b>DQL</b> — SELECT، WHERE، ORDER BY، Aggregates، GROUP BY، JOIN، Subquery','var(--dql)'],
+ ['2:30','15','<b>TCL</b> و <b>DCL</b> — نبذة سريعة','var(--tcl)'],
+ ['2:45','15','تمارين وأسئلة','var(--dcl)']];
+$('#planBars').innerHTML=plan.map(([t,m,txt,c])=>`<div class="slot"><time>${t}</time><div class="bar" style="background:${c};width:${Math.max(38,m/55*100)}%">${txt}<em>${m} دقيقة</em></div></div>`).join('');
+
+const venn=[['INNER JOIN','المشترك بس','m'],['LEFT JOIN','كل الموظفين + المشترك','l'],['RIGHT JOIN','كل الأقسام + المشترك','r'],['LEFT UNION RIGHT','الكل (بديل FULL JOIN)','a']];
+const vsvg=k=>{const L=k==='l'||k==='a',R=k==='r'||k==='a';return `<svg viewBox="0 0 110 70" aria-hidden="true"><defs><clipPath id="c${k}"><circle cx="42" cy="35" r="28"/></clipPath></defs><circle cx="42" cy="35" r="28" fill="${L?'var(--coral)':'none'}" stroke="currentColor"/><circle cx="68" cy="35" r="28" fill="${R?'var(--coral)':'none'}" stroke="currentColor"/><circle cx="68" cy="35" r="28" clip-path="url(#c${k})" fill="var(--coral)"/><text x="28" y="39" font-size="10" fill="currentColor">emp</text><text x="70" y="39" font-size="10" fill="currentColor">dept</text></svg>`};
+$('#venn').innerHTML=venn.map(([n,d,k])=>`<figure>${vsvg(k)}<figcaption>${n}</figcaption><p>${d}</p></figure>`).join('');
+
+const qs=[
+ ['اعرض أسماء ومرتبات الموظفين اللي في Alexandria مرتبين من الأعلى للأقل.','سهل','var(--dql)',`SELECT name, salary FROM employees\nWHERE city = 'Alexandria'\nORDER BY salary DESC;`],
+ ['اعمل جدول <code>projects</code> فيه id بيزيد لوحده، و title (مطلوب)، و budget (لازم أكبر من صفر)، و dept_id مربوط بالأقسام.','سهل','var(--ddl)',`CREATE TABLE projects (\n  id      INT AUTO_INCREMENT PRIMARY KEY,\n  title   VARCHAR(100) NOT NULL,\n  budget  DECIMAL(12,2) CHECK (budget > 0),\n  dept_id INT,\n  FOREIGN KEY (dept_id) REFERENCES departments(id)\n);\nDESCRIBE projects;`],
+ ['ضيف مشروعين في الجدول اللي عملته، وبعدين زوّد ميزانية مشاريع قسم IT بنسبة 20%.','متوسط','var(--dml)',`INSERT INTO projects (title, budget, dept_id) VALUES\n  ('New Website', 50000, 1),\n  ('Hiring Drive', 20000, 2);\n\nUPDATE projects SET budget = budget * 1.2 WHERE dept_id = 1;\nSELECT * FROM projects;`],
+ ['كام موظف في كل مدينة، ومتوسط مرتباتهم؟ اعرض بس المدن اللي متوسطها فوق 9000.','متوسط','var(--dql)',`SELECT city, COUNT(*) AS staff, ROUND(AVG(salary)) AS avg_salary\nFROM employees\nGROUP BY city\nHAVING AVG(salary) > 9000;`],
+ ['اعرض اسم كل موظف واسم قسمه، والموظف اللي مالهوش قسم يظهر جنبه "No Dept".','متوسط','var(--dql)',`SELECT e.name, IFNULL(d.name, 'No Dept') AS department\nFROM employees e\nLEFT JOIN departments d ON d.id = e.dept_id;`],
+ ['مين أعلى موظف مرتبًا في كل قسم؟','صعب','var(--coral)',`SELECT d.name AS department, e.name, e.salary\nFROM employees e\nJOIN departments d ON d.id = e.dept_id\nWHERE e.salary = (\n  SELECT MAX(salary) FROM employees x WHERE x.dept_id = e.dept_id\n);`],
+ ['جوه Transaction: امسح كل موظفين قسم HR، اتأكد إنهم اتمسحوا، وبعدين رجّع كل حاجة زي ما كانت.','صعب','var(--tcl)',`START TRANSACTION;\nDELETE FROM employees WHERE dept_id = 2;\nSELECT COUNT(*) AS hr_left FROM employees WHERE dept_id = 2;\nROLLBACK;\nSELECT COUNT(*) AS hr_back FROM employees WHERE dept_id = 2;`]];
+$('#qs').innerHTML=qs.map(([q,l,c,a],i)=>`<div class="q"><p>${q}<span class="lv" style="background:${c}">${l}</span></p><details><summary>اعرض الحل</summary><div class="ex" data-run><textarea id="qa${i}">${esc(a)}</textarea></div></details></div>`).join('');
+
+/*MYSQL-EMU*/
+const MyEmu=function(db){
+ const split=sql=>{const out=[];let cur='',q=null;
+  for(let i=0;i<sql.length;i++){const c=sql[i];
+   if(q){cur+=c;if(c===q)q=null;continue}
+   if(c==="'"||c==='"'||c==='`'){q=c;cur+=c;continue}
+   if(c==='-'&&sql[i+1]==='-'){while(i<sql.length&&sql[i]!=='\n')i++;cur+='\n';continue}
+   if(c===';'){if(cur.trim())out.push(cur.trim());cur='';continue}
+   cur+=c}
+  if(cur.trim())out.push(cur.trim());return out};
+ const one=(s)=>{const r=db.exec(s);return r[0]||{columns:[],values:[]}};
+ const tables=()=>one("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").values.map(v=>v[0]);
+ const qi=t=>'"'+String(t).replace(/"/g,'""')+'"';
+ const mapErr=m=>{let x;
+  if(x=m.match(/CHECK constraint failed: (.*)/))return `ERROR 3819 (HY000): Check constraint is violated: ${x[1]}`;
+  if(x=m.match(/UNIQUE constraint failed: \w+\.(\w+)/))return `ERROR 1062 (23000): Duplicate entry for key '${x[1]}'`;
+  if(x=m.match(/NOT NULL constraint failed: \w+\.(\w+)/))return `ERROR 1048 (23000): Column '${x[1]}' cannot be null`;
+  if(/FOREIGN KEY constraint failed/.test(m))return 'ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails';
+  if(x=m.match(/no such table: (\S+)/))return `ERROR 1146 (42S02): Table 'company_db.${x[1]}' doesn't exist`;
+  if(x=m.match(/table "?(\w+)"? already exists/))return `ERROR 1050 (42S01): Table '${x[1]}' already exists`;
+  if(x=m.match(/no such column: (\S+)/))return `ERROR 1054 (42S22): Unknown column '${x[1]}' in 'field list'`;
+  if(/syntax error/.test(m))return 'ERROR 1064 (42000): You have an error in your SQL syntax — '+m;
+  return 'ERROR: '+m};
+ const describe=t=>{
+  const info=one(`PRAGMA table_info(${qi(t)})`);if(!info.values.length)throw new Error('no such table: '+t);
+  const sql=(one(`SELECT sql FROM sqlite_master WHERE name=${"'"+t.replace(/'/g,"''")+"'"}`).values[0]||[''])[0]||'';
+  const uniq=new Set();one(`PRAGMA index_list(${qi(t)})`).values.forEach(r=>{if(r[2]&&r[3]!=='pk'){const c=one(`PRAGMA index_info(${qi(r[1])})`).values;if(c.length===1)uniq.add(c[0][2])}});
+  return {columns:['Field','Type','Null','Key','Default','Extra'],values:info.values.map(([,n,ty,nn,df,pk])=>{
+   let type=String(ty).toLowerCase();if(pk&&type==='integer')type='int';
+   return [n,type,(nn||pk)?'NO':'YES',pk?'PRI':uniq.has(n)?'UNI':'',df==null?null:String(df).replace(/^'(.*)'$/,'$1'),pk&&/AUTOINCREMENT/i.test(sql)?'auto_increment':'']})}};
+ const fix=s=>s.replace(/`/g,'"')
+  .replace(/\bINT(?:EGER)?\s+(?:NOT\s+NULL\s+)?AUTO_INCREMENT\s+PRIMARY\s+KEY/gi,'INTEGER PRIMARY KEY AUTOINCREMENT')
+  .replace(/\bINT(?:EGER)?\s+PRIMARY\s+KEY\s+AUTO_INCREMENT/gi,'INTEGER PRIMARY KEY AUTOINCREMENT')
+  .replace(/\bAUTO_INCREMENT\b/gi,'')
+  .replace(/\)\s*ENGINE\s*=[\s\S]*$/i,')');
+ const run=sql=>{
+  const items=[];
+  for(const raw of split(sql)){
+   const s=raw.replace(/\s+$/,'');let m;
+   const msg=t=>items.push({msg:t});
+   try{
+    if(m=s.match(/^CREATE\s+DATABASE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/i)){msg('Query OK, 1 row affected');continue}
+    if(m=s.match(/^DROP\s+DATABASE\s+(?:IF\s+EXISTS\s+)?(\w+)/i)){db.exec('PRAGMA foreign_keys=OFF');const ts=tables();ts.forEach(t=>db.exec(`DROP TABLE ${qi(t)}`));try{db.exec('DELETE FROM sqlite_sequence')}catch{}db.exec('PRAGMA foreign_keys=ON');msg(`Query OK, ${ts.length} rows affected`);continue}
+    if(m=s.match(/^USE\s+(\w+)$/i)){msg('Database changed');continue}
+    if(/^SHOW\s+(FULL\s+)?TABLES/i.test(s)){const v=tables().map(t=>[t]);items.push({columns:['Tables_in_company_db'],values:v});continue}
+    if(/^SHOW\s+DATABASES/i.test(s)){items.push({columns:['Database'],values:[['company_db'],['information_schema'],['mysql'],['performance_schema'],['sys']]});continue}
+    if(m=s.match(/^(?:DESCRIBE|DESC|SHOW\s+COLUMNS\s+FROM)\s+["`]?(\w+)["`]?$/i)){items.push(describe(m[1]));continue}
+    if(/^SET\s+/i.test(s)){msg('Query OK, 0 rows affected');continue}
+    if(/^(START\s+TRANSACTION|BEGIN(\s+WORK)?)$/i.test(s)){try{db.exec('COMMIT')}catch{}db.exec('BEGIN');msg('Query OK, 0 rows affected');continue}
+    if(m=s.match(/^TRUNCATE\s+(?:TABLE\s+)?["`]?(\w+)["`]?$/i)){if(!tables().includes(m[1]))throw new Error('no such table: '+m[1]);db.exec(`DELETE FROM ${qi(m[1])}`);try{db.exec(`DELETE FROM sqlite_sequence WHERE name='${m[1]}'`)}catch{}msg('Query OK, 0 rows affected');continue}
+    if(m=s.match(/^RENAME\s+TABLE\s+["`]?(\w+)["`]?\s+TO\s+["`]?(\w+)["`]?$/i)){db.exec(`ALTER TABLE ${qi(m[1])} RENAME TO ${qi(m[2])}`);msg('Query OK, 0 rows affected');continue}
+    if(m=s.match(/^ALTER\s+TABLE\s+["`]?(\w+)["`]?\s+(MODIFY|CHANGE)\b/i)){if(!tables().includes(m[1]))throw new Error('no such table: '+m[1]);
+     if(m[2].toUpperCase()==='CHANGE'){const c=s.match(/CHANGE\s+(?:COLUMN\s+)?["`]?(\w+)["`]?\s+["`]?(\w+)["`]?/i);if(c&&c[1]!==c[2])db.exec(`ALTER TABLE ${qi(m[1])} RENAME COLUMN ${qi(c[1])} TO ${qi(c[2])}`)}
+     msg('Query OK, 0 rows affected  (المحاكي بيقبل الأمر، لكن تغيير النوع بيبان فعليًا على MySQL الحقيقي)');continue}
+    if(/^(GRANT|REVOKE|CREATE\s+USER|DROP\s+USER|ALTER\s+USER|SHOW\s+GRANTS|FLUSH)\b/i.test(s))throw new Error('__DCL');
+    let t=fix(s);
+    if(/^ALTER\s+TABLE/i.test(t))t=t.replace(/\s+(AFTER\s+["`]?\w+["`]?|FIRST)\s*$/i,'');
+    const r=db.exec(t);
+    if(r.length)r.forEach(x=>items.push(x));
+    else if(/^(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(t)){const n=db.getRowsModified();msg(`Query OK, ${n} row${n===1?'':'s'} affected`)}
+    else msg('Query OK, 0 rows affected');
+   }catch(e){items.push({err:e.message==='__DCL'?'الأمر ده محتاج MySQL Server حقيقي (Workbench)':mapErr(e.message)});break}
+  }
+  return items};
+ return {run,tables,describe,one};
+};
+const addFns=db=>{
+ db.create_function('CONCAT',(...a)=>a.some(x=>x===null)?null:a.join(''));
+ db.create_function('YEAR',d=>d==null?null:+String(d).slice(0,4));
+ db.create_function('MONTH',d=>d==null?null:+String(d).slice(5,7));
+ db.create_function('DAY',d=>d==null?null:+String(d).slice(8,10));
+ const pad=n=>String(n).padStart(2,'0'),now=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+ db.create_function('CURDATE',()=>now());
+ db.create_function('NOW',()=>{const d=new Date();return `${now()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`});
+ db.create_function('DATEDIFF',(a,b)=>a==null||b==null?null:Math.round((Date.parse(String(a).slice(0,10))-Date.parse(String(b).slice(0,10)))/864e5));
+};
+/*MYSQL-EMU*/
+
+/* enhance code blocks */
+const blocks=[...document.querySelectorAll('.ex')];
+blocks.forEach((ex,i)=>{
+ const ta=ex.querySelector('textarea');
+ if(!ta.id)ta.id='sql'+i;
+ ta.spellcheck=false;ta.setAttribute('aria-label','MySQL code');
+ ta.dataset.orig=ta.value;
+ const fit=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'};
+ const run=ex.hasAttribute('data-run');
+ const hd=document.createElement('div');hd.className='hd';
+ hd.innerHTML=`<strong>${esc(ex.dataset.title||'MySQL')}</strong>`+(run?`<button class="btn" type="button">▶ شغّل</button>`:`<span class="only">${esc(ex.dataset.only||'للعرض بس')}</span>`)+`<button class="btn alt cp" type="button">نسخ</button>`+(run?`<button class="btn alt rs" type="button" title="رجّع الكود الأصلي">↺</button>`:'');
+ ex.prepend(hd);
+ const out=document.createElement('div');out.className='out';out.setAttribute('aria-live','polite');ex.after(out);
+ hd.querySelector('.cp').onclick=async e=>{try{await navigator.clipboard.writeText(ta.value);e.target.textContent='اتنسخ ✓'}catch{ta.select();e.target.textContent='اتحدد، Ctrl+C'}setTimeout(()=>e.target.textContent='نسخ',1500)};
+ if(run){
+  const go=()=>exec(ta.value,out);
+  hd.querySelector('.btn').onclick=go;
+  hd.querySelector('.rs').onclick=()=>{ta.value=ta.dataset.orig;fit();out.innerHTML=''};
+  ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();go()}});
+ }else ta.readOnly=true;
+ ta.addEventListener('input',fit);
+ requestAnimationFrame(fit);
+ ex.closest('details')?.addEventListener('toggle',fit);
+});
+
+let SQL=null,db=null,emu=null;
+function table(r){
+ return `<table class="tbl"><thead><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.values.map(row=>`<tr>${row.map(v=>v===null?'<td class="null">NULL</td>':`<td>${esc(typeof v==='number'&&!Number.isInteger(v)?+v.toFixed(4):v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function exec(sql,out){
+ if(!emu){out.innerHTML='<div class="err">محاكي MySQL لسه بيحمّل… استنى ثانية.</div>';return}
+ const items=emu.run(sql);
+ out.innerHTML=items.map(it=>it.err?`<div class="err">✗ ${esc(it.err)}</div>`:it.msg?`<div class="ok">✓ ${esc(it.msg)}</div>`:(it.values.length?`<div class="scroll">${table(it)}</div><div class="cnt">${it.values.length} row${it.values.length===1?'':'s'} in set</div>`:`<div class="cnt">Empty set</div>`)).join('');
+ refresh();
+}
+function refresh(){
+ if(!emu)return;
+ const q=s=>{try{return emu.one(s)}catch{return{columns:[],values:[]}}};
+ const d=q('SELECT * FROM departments'),e=q('SELECT * FROM employees');
+ $('#tDept').innerHTML=d.columns.length?table(d):'<p>الجدول مش موجود</p>';
+ $('#tEmp').innerHTML=e.columns.length?table(e):'<p>الجدول مش موجود</p>';
+ $('#schema').innerHTML=emu.tables().map(t=>{let cols=[];try{cols=emu.describe(t).values.map(v=>`${v[0]} ${v[1]}${v[3]?' '+v[3]:''}`)}catch{}return `<button type="button" data-t="${esc(t)}">${esc(t)}</button><div>${cols.map(esc).join('<br>')}</div>`}).join('')||'<div>مافيش جداول</div>';
+}
+$('#schema').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ta=$('#labsql');ta.value=`SELECT * FROM ${b.dataset.t};`;ta.dispatchEvent(new Event('input'));ta.focus()});
+const SETUP=$('#setupsql').dataset.orig;
+function seed(){if(db)db.close();db=new SQL.Database();db.exec('PRAGMA foreign_keys=ON');addFns(db);emu=MyEmu(db);emu.run(SETUP);refresh()}
+$('#reset').onclick=()=>{if(!SQL)return;seed();document.querySelectorAll('.out').forEach(o=>o.innerHTML='');$('#st').textContent='الداتا رجعت للأصل ✓';setTimeout(()=>$('#st').textContent='محاكي MySQL جاهز ✓',1800)};
+
+if(window.initSqlJs){
+ initSqlJs().then(S=>{SQL=S;seed();$('#st').textContent='محاكي MySQL جاهز ✓'}).catch(()=>{$('#st').textContent='المحاكي ماحمّلش'});
+}else $('#st').textContent='المحاكي ماحمّلش، الأمثلة للعرض بس';
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
